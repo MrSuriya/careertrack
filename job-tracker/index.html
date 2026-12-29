@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerTrack — Job Application Tracker</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">CareerTrack</span>
+      <span class="brand-tag">Track every application, never miss a follow-up</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="applications">Applications</button>
+      <button class="nav-btn" data-view="pipeline">Pipeline</button>
+      <button class="nav-btn" data-view="calendar">Follow-ups</button>
+      <button class="nav-btn" data-view="insights">Insights</button>
+    </nav>
+    <button class="btn btn-primary" id="addAppBtn">+ Add Application</button>
+  </div>
+</header>
+
+<main class="main">
+  <section class="view active" id="view-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total Applications</div><div class="stat-value" id="stat-total">0</div></div>
+      <div class="stat-card"><div class="stat-label">Active Pipeline</div><div class="stat-value" id="stat-active">0</div></div>
+      <div class="stat-card"><div class="stat-label">Interviews Scheduled</div><div class="stat-value" id="stat-interviews">0</div></div>
+      <div class="stat-card"><div class="stat-label">Offers Received</div><div class="stat-value" id="stat-offers">0</div></div>
+      <div class="stat-card"><div class="stat-label">Response Rate</div><div class="stat-value" id="stat-response">0%</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Days to Response</div><div class="stat-value" id="stat-avgdays">—</div></div>
+    </div>
+    <div class="dashboard-grid">
+      <div class="card"><h3>Recent Applications</h3><div id="recentList" class="list"></div></div>
+      <div class="card"><h3>Upcoming Follow-ups</h3><div id="upcomingList" class="list"></div></div>
+      <div class="card"><h3>Status Breakdown</h3><div id="statusBreakdown" class="list"></div></div>
+      <div class="card"><h3>Top Sources</h3><div id="sourceBreakdown" class="list"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-applications">
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search company, role, notes..." class="search">
+      <select id="filterStatus" class="select">
+        <option value="">All Statuses</option>
+        <option value="Applied">Applied</option>
+        <option value="Screening">Screening</option>
+        <option value="Interview">Interview</option>
+        <option value="Offer">Offer</option>
+        <option value="Rejected">Rejected</option>
+        <option value="Withdrawn">Withdrawn</option>
+      </select>
+      <select id="filterSource" class="select"><option value="">All Sources</option></select>
+      <select id="sortSelect" class="select">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="company">Company A-Z</option>
+        <option value="status">Status</option>
+      </select>
+      <button class="btn btn-ghost" id="exportBtn">Export CSV</button>
+      <label class="btn btn-ghost" for="importInput">Import CSV</label>
+      <input type="file" id="importInput" accept=".csv" hidden>
+    </div>
+    <div class="table-wrap">
+      <table class="table" id="appTable">
+        <thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Source</th><th>Follow-up</th><th>Actions</th></tr></thead>
+        <tbody id="appTableBody"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>No applications yet</h3>
+      <p>Click "Add Application" to start tracking your job search.</p>
+    </div>
+  </section>
+
+  <section class="view" id="view-pipeline">
+    <div class="kanban" id="kanban"></div>
+  </section>
+
+  <section class="view" id="view-calendar">
+    <div class="card"><h3>Follow-up Schedule</h3><div id="followupList" class="list"></div></div>
+  </section>
+
+  <section class="view" id="view-insights">
+    <div class="insights-grid">
+      <div class="card"><h3>Applications by Month</h3><div id="chartMonths" class="chart"></div></div>
+      <div class="card"><h3>Status Distribution</h3><div id="chartStatus" class="chart"></div></div>
+      <div class="card"><h3>Source Effectiveness</h3><div id="chartSource" class="chart"></div></div>
+      <div class="card"><h3>Time to Response</h3><div id="chartResponse" class="chart"></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Application</h2>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <form id="appForm" class="form">
+      <div class="form-row">
+        <div class="field"><label>Company *</label><input name="company" required></div>
+        <div class="field"><label>Role / Title *</label><input name="role" required></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Status</label>
+          <select name="status">
+            <option>Applied</option><option>Screening</option><option>Interview</option><option>Offer</option><option>Rejected</option><option>Withdrawn</option>
+          </select>
+        </div>
+        <div class="field"><label>Date Applied</label><input type="date" name="dateApplied"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Source</label>
+          <select name="source">
+            <option>LinkedIn</option><option>Company Website</option><option>Referral</option><option>Indeed</option><option>Glassdoor</option><option>Recruiter</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Salary Range</label><input name="salary" placeholder="e.g. $120k-$150k"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Location</label><input name="location" placeholder="e.g. Remote, NYC"></div>
+        <div class="field"><label>Follow-up Date</label><input type="date" name="followup"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Job URL</label><input name="url" placeholder="https://..."></div>
+        <div class="field"><label>Resume Version</label><input name="resume" placeholder="e.g. v3-tech"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea name="notes" rows="3" placeholder="Contacts, interview prep, key details..."></textarea></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="detailModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="detailTitle">Application Details</h2>
+      <button class="modal-close" id="detailClose">&times;</button>
+    </div>
+    <div id="detailBody" class="detail-body"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
