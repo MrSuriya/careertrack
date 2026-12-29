@@ -21,12 +21,17 @@ Job hunting means juggling dozens of applications across LinkedIn, company porta
 
 ## Quick start
 
-```bash
 git clone https://github.com/<your-username>/careertrack.git
 cd careertrack
-# Just open index.html in your browser — no build step, no dependencies
+
+# macOS
 open index.html
-```
+
+# Windows
+start index.html
+
+# Linux
+xdg-open index.html
 
 Or host it for free on GitHub Pages / Netlify / Vercel.
 
